@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Manager | BSE & NSE</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">📈</span>
+            <span class="logo-text">Portfolio Manager</span>
+        </div>
+        <nav class="nav">
+            <a href="#dashboard" class="nav-link active">Dashboard</a>
+            <a href="#stocks" class="nav-link">Stocks</a>
+            <a href="#recommendations" class="nav-link">Recommendations</a>
+            <a href="#heatmap" class="nav-link">Dumb Money Heat Map</a>
+            <a href="#diversification" class="nav-link">Diversification</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <section id="dashboard" class="section active">
+            <h1 class="section-title">Dashboard</h1>
+            <div class="cards-row">
+                <div class="card stat-card">
+                    <span class="card-label">Total Stocks</span>
+                    <span class="card-value" id="totalStocks">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Buy Recommendations</span>
+                    <span class="card-value green" id="buyCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Sell Signals</span>
+                    <span class="card-value red" id="sellCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Diversification Score</span>
+                    <span class="card-value" id="divScore">—</span>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="card chart-card">
+                    <h3>Recommendations by Action</h3>
+                    <canvas id="chartRecommendations"></canvas>
+                </div>
+                <div class="card chart-card">
+                    <h3>Stocks by Exchange</h3>
+                    <canvas id="chartExchange"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="stocks" class="section">
+            <h1 class="section-title">BSE & NSE Stocks</h1>
+            <div class="filter-bar stocks-toolbar">
+                <select id="exchangeFilter">
+                    <option value="">All Exchanges</option>
+                    <option value="NSE">NSE</option>
+                    <option value="BSE">BSE</option>
+                </select>
+                <button type="button" class="btn-refresh" id="refreshPricesBtn">Refresh prices (Alpha Vantage)</button>
+                <span class="refresh-msg" id="refreshMessage"></span>
+            </div>
+            <div class="card table-card">
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Name</th>
+                                <th>Sector</th>
+                                <th>Exchange</th>
+                                <th>Price</th>
+                                <th>Change %</th>
+                                <th>PE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stocksTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendations" class="section">
+            <h1 class="section-title">Stock Recommendations</h1>
+            <p class="section-desc">Buy / Sell / Hold signals based on momentum, valuation & dumb money flow.</p>
+            <div class="tabs-inline">
+                <button class="tab-btn active" data-rec="all">All</button>
+                <button class="tab-btn" data-rec="buy">Buy</button>
+                <button class="tab-btn" data-rec="sell">Sell</button>
+            </div>
+            <div class="cards-grid" id="recommendationsGrid"></div>
+        </section>
+
+        <section id="heatmap" class="section">
+            <h1 class="section-title">Dumb Money Heat Map</h1>
+            <div class="info-banner">
+                <strong>What is Dumb Money?</strong> It's emotional money — people buying because a stock is trending or due to FOMO. When everyone rushes in, the stock often becomes overheated and may correct. This map shows where that flow is concentrated.
+                <br><br>
+                <strong>Powered by AI:</strong> News sentiment analyzed by OpenAI to detect hype and FOMO in real-time.
+            </div>
+            
+            <!-- Summary Stats -->
+            <div class="cards-row" id="heatSummaryStats">
+                <div class="card stat-card">
+                    <span class="card-label">Overheated</span>
+                    <span class="card-value red" id="overheatedCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Warm</span>
+                    <span class="card-value" id="warmCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Neutral</span>
+                    <span class="card-value" id="neutralCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Cool</span>
+                    <span class="card-value green" id="coolCount">—</span>
+                </div>
+                <div class="card stat-card">
+                    <span class="card-label">Avg Heat Score</span>
+                    <span class="card-value" id="avgHeatScore">—</span>
+                </div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="filter-bar">
+                <button type="button" class="btn-refresh" id="refreshHeatBtn">🔄 Refresh Real-Time Data</button>
+                <select id="heatLevelFilter">
+                    <option value="">All Levels</option>
+                    <option value="OVERHEATED">Overheated Only</option>
+                    <option value="WARM">Warm Only</option>
+                    <option value="NEUTRAL">Neutral Only</option>
+                    <option value="COOL">Cool Only</option>
+                </select>
+                <span class="refresh-msg" id="heatRefreshMsg"></span>
+            </div>
+            
+            <!-- Legend -->
+            <div class="heat-legend">
+                <span>Cool (low risk)</span>
+                <div class="legend-gradient"></div>
+                <span>Overheated (high risk)</span>
+            </div>
+            
+            <!-- Heat Map Grid -->
+            <div class="heat-map" id="dumbMoneyHeatMap"></div>
+            
+            <!-- Detailed Heat Map Table -->
+            <div class="card table-card" style="margin-top: 1.5rem;">
+                <h3 style="padding: 1rem 1rem 0.5rem;">Detailed Analysis</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Price</th>
+                                <th>Change</th>
+                                <th>Volume</th>
+                                <th>Heat Score</th>
+                                <th>Level</th>
+                                <th>AI Sentiment</th>
+                                <th>Trend</th>
+                                <th>AI Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody id="heatMapTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="diversification" class="section">
+            <h1 class="section-title">Portfolio Diversification</h1>
+            <p class="section-desc">Spread risk across sectors and exchanges.</p>
+            <div class="cards-row">
+                <div class="card chart-card half">
+                    <h3>Sector Allocation</h3>
+                    <canvas id="chartSector"></canvas>
+                </div>
+                <div class="card chart-card half">
+                    <h3>Exchange Allocation</h3>
+                    <canvas id="chartExchangeDiv"></canvas>
+                </div>
+            </div>
+            <div class="card suggestions-card">
+                <h3>Diversification Tips</h3>
+                <ul id="diversificationSuggestions"></ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+
